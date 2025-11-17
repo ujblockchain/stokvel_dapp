@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stokvel DApp</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/showdown/2.1.0/showdown.min.js"></script>
+    <link
+      rel="stylesheet"
+      type="text/css"
+      href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>Stokvel Club Dashboard</h1>
+        <div class="wallet-info">
+          <button id="connectWalletBtn">Connect Wallet</button>
+          <p id="userAddress">Status: Not Connected</p>
+        </div>
+      </header>
+
+      <main>
+        <div id="joinSection" class="hidden">
+          <h2>Join the Club</h2>
+          <div class="actions-container">
+            <div class="action-card">
+              <h3>1. Apply to Join</h3>
+              <p class="small-text">
+                Submit your real-world ID (e.g., email, phone) to apply. This
+                will be hashed for privacy.
+              </p>
+              <div class="form-group">
+                <input
+                  type="text"
+                  id="idString"
+                  placeholder="Your real-world identifier"
+                />
+              </div>
+              <button id="applyBtn">Submit Application</button>
+              <p id="applyStatus" class="status-message"></p>
+            </div>
+            <div class="action-card">
+              <h3>2. Activate Membership</h3>
+              <p class="small-text">
+                Once your application is approved, activate your membership by
+                paying the 0.1 RON joining fee.
+              </p>
+              <button id="activateBtn" disabled>Activate Membership</button>
+              <p id="activateStatus" class="status-message"></p>
+            </div>
+          </div>
+        </div>
+
+        <h2>Club Information</h2>
+        <div id="clubInfo" class="info-card">
+          <p>
+            <strong>Creator Address:</strong>
+            <span id="creatorAddress">Loading...</span>
+          </p>
+          <p>
+            <strong>Total Members:</strong>
+            <span id="totalMembers">Loading...</span>
+          </p>
+        </div>
+
+        <div id="memberDashboard" class="hidden">
+          <div id="geminiSection">
+            <h2>Your AI Financial Assistant</h2>
+            <div class="action-card">
+              <p class="small-text">
+                Get a personalized summary of your financial position in the
+                Stokvel.
+              </p>
+              <button id="getInsightBtn">Analyze My Finances</button>
+              <div id="geminiInsightCard" class="insight-card hidden"></div>
+            </div>
+          </div>
+
+          <div id="memberSection">
+            <h2>My Membership</h2>
+            <div id="memberInfo" class="info-card">
+              <p><strong>Status:</strong> <span id="memberStatus"></span></p>
+              <p>
+                <strong>Total Savings:</strong>
+                <span id="totalSavings"></span> RON
+              </p>
+              <p>
+                <strong>Available for Withdrawal:</strong>
+                <span id="availableSavings"></span> RON
+              </p>
+              <p>
+                <strong>Amount Lent Out:</strong>
+                <span id="amountLentOut"></span> RON
+              </p>
+              <p>
+                <strong>Locked as Collateral:</strong>
+                <span id="amountLockedCollateral"></span> RON
+              </p>
+            </div>
+          </div>
+
+          <div id="actionsSection">
+            <h2>Actions</h2>
+            <div class="actions-container">
+              <div class="action-card">
+                <h3>Make a Deposit</h3>
+                <div class="form-group">
+                  <input
+                    type="text"
+                    id="depositAmount"
+                    placeholder="e.g., 0.5"
+                  /><span>RON</span>
+                </div>
+                <button id="depositBtn">Deposit Funds</button>
+                <p id="depositStatus" class="status-message"></p>
+              </div>
+              <div class="action-card">
+                <h3>Withdraw Savings</h3>
+                <div class="form-group">
+                  <input
+                    type="text"
+                    id="withdrawAmount"
+                    placeholder="e.g., 0.1"
+                  /><span>RON</span>
+                </div>
+                <button id="withdrawBtn">Withdraw Funds</button>
+                <p id="withdrawStatus" class="status-message"></p>
+              </div>
+              <div class="action-card">
+                <h3>Request a Loan</h3>
+                <div class="form-group">
+                  <input
+                    type="text"
+                    id="loanAmount"
+                    placeholder="e.g., 1.0"
+                  /><span>RON</span>
+                </div>
+                <button id="requestLoanBtn">Request Loan</button>
+                <p id="loanRequestStatus" class="status-message"></p>
+              </div>
+            </div>
+          </div>
+
+          <div id="governanceSection">
+            <h2>Governance</h2>
+            <div class="action-card">
+              <h3>Vote on Applicants</h3>
+              <p class="small-text">
+                Check an applicant's status and cast your vote.
+              </p>
+              <div class="form-group">
+                <input
+                  type="text"
+                  id="applicantAddress"
+                  placeholder="Paste applicant's wallet address"
+                />
+                <button id="checkApplicantBtn">Check Status</button>
+              </div>
+              <div id="voteCard" class="hidden"></div>
+            </div>
+          </div>
+
+          <div id="agentsSection">
+            <h2>My Agents</h2>
+            <div class="action-card">
+              <h3>Auto-Fund Agent</h3>
+              <p class="small-text">
+                Automatically fund new loans based on your rules.
+              </p>
+              <div class="form-group">
+                <label for="maxFundAmount"
+                  >Max Amount to Fund per Loan (RON):</label
+                ><input
+                  type="text"
+                  id="maxFundAmount"
+                  placeholder="e.g., 0.5"
+                />
+              </div>
+              <div class="form-group">
+                <label for="minSavingsBalance"
+                  >Keep Minimum Savings Balance of (RON):</label
+                ><input
+                  type="text"
+                  id="minSavingsBalance"
+                  placeholder="e.g., 2.0"
+                />
+              </div>
+              <div class="toggle-switch">
+                <label class="switch"
+                  ><input type="checkbox" id="autoFundToggle" /><span
+                    class="slider round"
+                  ></span></label
+                ><span>Activate Auto-Fund Agent</span>
+              </div>
+              <button id="saveAutoFundBtn">Save Settings</button>
+              <p id="autoFundStatus" class="status-message"></p>
+            </div>
+          </div>
+
+          <div id="myLoansSection">
+            <h2>My Borrowed Loans</h2>
+            <div id="myLoansList" class="loans-list-container"></div>
+          </div>
+
+          <div id="openLoansSection">
+            <h2>Open Loans for Funding</h2>
+            <div id="loansList" class="loans-list-container"></div>
+          </div>
+
+          <div id="dangerZoneSection">
+            <h2>Settings & Danger Zone</h2>
+            <div class="action-card danger-card">
+              <h3>Close Account</h3>
+              <p class="small-text">
+                Permanently close your account and withdraw all funds. This
+                fails if you have active loans or locked collateral.
+              </p>
+              <button id="closeAccountBtn">Close My Account</button>
+              <p id="closeAccountStatus" class="status-message"></p>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <div id="loanModal" class="modal-overlay hidden">
+      <div class="modal-content">
+        <button class="modal-close-btn" id="modalCloseBtn">&times;</button>
+        <div id="modalBody"></div>
+      </div>
+    </div>
+
+    <script
+      type="text/javascript"
+      src="https://cdn.jsdelivr.net/npm/toastify-js"
+    ></script>
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  </body>
+</html>
